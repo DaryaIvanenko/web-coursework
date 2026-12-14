@@ -44,6 +44,14 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });
 });
 
+const clientBuildPath = path.join(__dirname, '../client/dist');
+app.use(express.static(clientBuildPath));
+
+app.get('*', (req, res) => {
+  res.sendFile(path.join(clientBuildPath, 'index.html'));
+});
+
+
 app.use((req, res) => {
   res.status(404).json({ message: `Маршрут ${req.method} ${req.originalUrl} не найден` });
 });
