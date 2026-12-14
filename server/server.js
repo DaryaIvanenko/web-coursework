@@ -40,6 +40,10 @@ app.get('/users', authenticateToken, async (req, res) => {
   }
 });
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok' });
+});
+
 app.use((req, res) => {
   res.status(404).json({ message: `Маршрут ${req.method} ${req.originalUrl} не найден` });
 });
