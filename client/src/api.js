@@ -12,14 +12,12 @@ api.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
-}, (error) => {
-  return Promise.reject(error);
-});
+}, (error) => Promise.reject(error));
 
 api.interceptors.response.use(
-  (res) => res,
+  (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !error.config?.skipAuthRedirect) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.reload();
@@ -28,14 +26,22 @@ api.interceptors.response.use(
   }
 );
 
+export const loginRequest = (data) => api.post('/auth/login', data, { skipAuthRedirect: true });
+export const registerRequest = (data) => api.post('/auth/register', data, { skipAuthRedirect: true });
+
 export const fetchReports = (entityName, signal) => {
   const params = entityName ? { entityName } : {};
   return api.get('/reports', { params, signal });
 };
 
-
 export const createReport = (data) => api.post('/reports', data);
 export const updateReport = (id, data) => api.put(`/reports/${id}`, data);
 export const deleteReport = (id) => api.delete(`/reports/${id}`);
+
+export const runReportPreview = (config, signal) => api.post('/reports/run', config, { signal });
+export const runSavedReport = (id, signal) => api.get(`/reports/${id}/run`, { signal });
+
+export const fetchActivity = (limit = 50, signal) => api.get('/activity', { params: { limit }, signal });
+export const fetchActivityStats = (signal) => api.get('/activity/stats', { signal });
 
 export default api;

@@ -1,9 +1,13 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
 const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const { User } = require('../models');
 const { authenticateToken } = require('../middleware/auth');
 const { initSocket } = require('../socket');
+const { connectMongo } = require('../mongo/connection');
 
 const app = express();
 const server = http.createServer(app);
@@ -17,6 +21,8 @@ app.use('/auth', require('../routes/auth'));
 app.use('/reports', authenticateToken, require('../routes/reportRoutes'));
 
 app.use('/reports', require('../routes/reports'));
+
+app.use('/activity', require('../routes/activity'));
 
 app.get('/users', authenticateToken, async (req, res) => {
   try {
@@ -44,6 +50,14 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => {
-  console.log(`Сервер запущен на http://localhost:${PORT}`);
-});
+
+connectMongo()
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(`Сервер запущен на http://localhost:${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('❌ Не удалось подключиться к MongoDB:', error.message);
+    process.exit(1);
+  });

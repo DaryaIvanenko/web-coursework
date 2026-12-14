@@ -26,5 +26,9 @@ module.exports = (sequelize, DataTypes) => {
     }
   });
 
+  Report.associate = (models) => {
+    Report.belongsTo(models.User, { foreignKey: 'userId' });
+  };
+
   return Report;
 };

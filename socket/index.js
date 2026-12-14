@@ -1,7 +1,8 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const { JWT_SECRET } = require('../config/jwt');
-const { Report, Message } = require('../models');
+const { Report } = require('../models');
+const Message = require('../mongo/models/Message');
 
 const GENERAL_ROOM = 'general';
 const REPORT_ROOM = /^report:(\d+)$/;
@@ -79,11 +80,7 @@ const initSocket = (httpServer) => {
           return reply({ ok: false, error: 'Нет доступа к комнате' });
         }
         socket.join(room);
-        const rows = await Message.findAll({
-          where: { room },
-          order: [['createdAt', 'DESC']],
-          limit: HISTORY_LIMIT
-        });
+        const rows = await Message.find({ room }).sort({ createdAt: -1 }).limit(HISTORY_LIMIT);
         reply({ ok: true, messages: rows.reverse().map((m) => m.toJSON()) });
         await emitRoomMembers(room);
       } catch (error) {
